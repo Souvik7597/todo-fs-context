@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import axios from "axios";
 import { createContext, useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -39,7 +40,7 @@ export const TodoProvider = ({ children }) => {
         }
     }
 
- const deleteTodo = async (todoId) => {
+    const deleteTodo = async (todoId) => {
         try {
             console.log(todoId)
             const res = await axios.delete(`http://localhost:8001/todo/delete/${todoId}`)
@@ -52,9 +53,21 @@ export const TodoProvider = ({ children }) => {
         }
     }
 
+    const updateTodo = async (id, data) => {
+        try {
 
+            const res = await axios.put(`http://localhost:8001/todo/update/${id}`, data)
+            console.log("res", res);
+            toast.success("Todo updated Successfully")
+            getAll()
+
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Error updating")
+        }
+    }
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         getAll()
     }, [flag])
 
@@ -64,11 +77,12 @@ export const TodoProvider = ({ children }) => {
             setText,
             todo,
             handleTodo,
-            deleteTodo
+            deleteTodo,
+            updateTodo,
         }}>
             {children}
         </TodoContext.Provider>
     )
 }
 
-export const useTodo = ()=> useContext(TodoContext)
+export const useTodo = () => useContext(TodoContext)
